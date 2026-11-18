@@ -5341,6 +5341,21 @@
         }
         return entry.rect;
     }
+    var __hxdCachedFpsLimit = 0;
+    var __hxdFpsLimitReadAt = -Infinity;
+    function __hxdReadFpsLimit(now) {
+        if (now - __hxdFpsLimitReadAt >= 250) {
+            __hxdFpsLimitReadAt = now;
+            try {
+                var saved = localStorage.getItem("fps_limit");
+                __hxdCachedFpsLimit = parseInt(saved === null ? m.j.Rh.v() : saved, 10) || 0;
+            } catch (e) {}
+        }
+        return __hxdCachedFpsLimit;
+    }
+    window.addEventListener("storage", function(e) {
+        if (e.key === "fps_limit") __hxdFpsLimitReadAt = -Infinity;
+    });
     var __hxdRenderCostAverage = 0;
     var __hxdAdaptiveFpsCap = 0;
     function __hxdRecordRenderCost(duration) {
@@ -5367,11 +5382,7 @@
             __hxdResetFpsResumeClock();
         }
         state.__hxdLastFrameCheck = now;
-        var limit = 0;
-        try {
-            var saved = localStorage.getItem('fps_limit');
-            limit = parseInt(saved === null ? m.j.Rh.v() : saved, 10) || 0;
-        } catch (e) {}
+        var limit = __hxdReadFpsLimit(now);
         // Recovery affects rendering only; the saved preference remains authoritative.
         if (now < __hxdFpsRecoveryUntil) limit = limit > 0 ? Math.min(limit, 240) : 240;
         if (__hxdAdaptiveFpsCap) limit = limit > 0 ? Math.min(limit, __hxdAdaptiveFpsCap) : __hxdAdaptiveFpsCap;
@@ -10461,7 +10472,7 @@
                             hxdCfg && hxdCfg.goal_anthem_audio_url && String(hxdCfg.goal_anthem_audio_url).indexOf("https://") === 0
                                 ? String(hxdCfg.goal_anthem_audio_url)
                                 : "";
-                        if (hxdSrc) {
+                        if (hxdSrc && !hxdGoalHandled) {
                             var hxdAudio = new Audio(hxdSrc);
                             var hxdVol = 1;
                             try {
