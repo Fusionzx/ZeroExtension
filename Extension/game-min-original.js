@@ -5160,12 +5160,34 @@
         }
         return false;
     }
+    var __hxdRenderSettings = Object.create(null);
+    var __hxdRenderSettingsUntil = 0;
+    var __hxdRenderProAccess;
+    function __hxdRefreshRenderSettings() {
+        var now = performance.now();
+        if (now < __hxdRenderSettingsUntil) return;
+        __hxdRenderSettingsUntil = now + 250;
+        __hxdRenderSettings = Object.create(null);
+        __hxdRenderProAccess = undefined;
+    }
+    function __hxdReadRenderSetting(key) {
+        __hxdRefreshRenderSettings();
+        if (!(key in __hxdRenderSettings)) {
+            __hxdRenderSettings[key] = localStorage.getItem(key);
+        }
+        return __hxdRenderSettings[key];
+    }
+    function __hxdReadRenderProAccess() {
+        __hxdRefreshRenderSettings();
+        if (__hxdRenderProAccess === undefined) __hxdRenderProAccess = __hxdClientHasProAccess();
+        return __hxdRenderProAccess;
+    }
     function __hxdGetLocalAvatarUrl() {
         var storedUrl = null;
         try {
-            var originalGif = localStorage.getItem('hxd_avatar_original_gif');
+            var originalGif = __hxdReadRenderSetting('hxd_avatar_original_gif');
             if (/^data:image\/gif/i.test(String(originalGif || ''))) return originalGif;
-            storedUrl = localStorage.getItem('hxd_settings_preview_avatar') || null;
+            storedUrl = __hxdReadRenderSetting('hxd_settings_preview_avatar') || null;
         } catch (e) {}
         if (storedUrl) return storedUrl;
         if (window.__hxdMyAvatarUrl) return window.__hxdMyAvatarUrl;
@@ -5174,7 +5196,7 @@
     }
     function __hxdGetLocalAvatarToggle(key, fallback) {
         try {
-            var value = localStorage.getItem(key);
+            var value = __hxdReadRenderSetting(key);
             if (value !== null && value !== '') return value === '1';
         } catch (e) {}
         return Boolean(fallback);
@@ -5222,7 +5244,7 @@
             avatar_team_border_blue: __hxdGetLocalAvatarShade('hxd_avatar_team_border_blue', window.__hxdAvatarTeamBorderBlue),
             avatar_team_border_width: __hxdGetLocalAvatarWidth('hxd_avatar_team_border_width', window.__hxdAvatarTeamBorderWidth),
             avatar_team_border_inset: __hxdGetLocalAvatarToggle('hxd_avatar_team_border_inset', window.__hxdAvatarTeamBorderInset),
-            isPro: __hxdClientHasProAccess()
+            isPro: __hxdReadRenderProAccess()
         };
     }
     function __hxdGetAvatarProfileForPlayer(playerId, playerTeam, localTeam) {
@@ -5248,9 +5270,9 @@
             if (!profile || !profile.avatar_url) return null;
             window.__hxdAvatarImageCache = window.__hxdAvatarImageCache || {};
             var avatarUrl = String(profile.avatar_url);
-            var urlLooksLikeGif = /^data:image\/gif/i.test(avatarUrl) || /\.gif(?:[?#]|$)/i.test(avatarUrl);
             var cached = window.__hxdAvatarImageCache[avatarUrl];
             if (!cached) {
+                var urlLooksLikeGif = /^data:image\/gif/i.test(avatarUrl) || /\.gif(?:[?#]|$)/i.test(avatarUrl);
                 cached = window.__hxdAvatarImageCache[avatarUrl] = { img: null, loaded: false, failed: false, isGif: urlLooksLikeGif, frame: null, decoder: null, frameIndex: 0, nextFrameAt: 0, decodePending: false };
                 if (urlLooksLikeGif) {
                     __hxdStartAnimatedAvatarDecoder(cached, avatarUrl);
@@ -5606,7 +5628,7 @@
     }
     function __hxdGetLocalAvatarShade(key, fallback) {
         try {
-            var v = localStorage.getItem(key);
+            var v = __hxdReadRenderSetting(key);
             if (v !== null && v !== '') {
                 var n = parseInt(v, 10);
                 if (!isNaN(n)) return Math.min(2, Math.max(0, n));
@@ -5617,7 +5639,7 @@
     }
     function __hxdGetLocalAvatarWidth(key, fallback) {
         try {
-            var v = localStorage.getItem(key);
+            var v = __hxdReadRenderSetting(key);
             if (v !== null && v !== '') {
                 var n = parseInt(v, 10);
                 if (!isNaN(n)) return Math.min(8, Math.max(1, n));
@@ -5635,7 +5657,7 @@
               : null;
         if (!palette) return null;
         var shade = 1;
-        if (__hxdClientHasProAccess()) {
+        if (__hxdReadRenderProAccess()) {
             shade = playerTeam === u.ia
                 ? __hxdGetLocalAvatarShade('hxd_avatar_team_border_red', window.__hxdAvatarTeamBorderRed)
                 : __hxdGetLocalAvatarShade('hxd_avatar_team_border_blue', window.__hxdAvatarTeamBorderBlue);
@@ -5644,7 +5666,7 @@
     }
     function __hxdGetTeamBorderStyle() {
         if (!__hxdGetLocalAvatarToggle('hxd_avatar_team_border', window.__hxdAvatarTeamBorder)) return null;
-        if (__hxdClientHasProAccess()) {
+        if (__hxdReadRenderProAccess()) {
             return {
                 width: __hxdGetLocalAvatarWidth('hxd_avatar_team_border_width', window.__hxdAvatarTeamBorderWidth),
                 inset: __hxdGetLocalAvatarToggle('hxd_avatar_team_border_inset', window.__hxdAvatarTeamBorderInset)
@@ -5725,8 +5747,9 @@
             avatar.nextFrameAt = performance.now() + (avatar.frameDurations[avatar.frameIndex] || 100);
             img = avatar.frame;
         }
-        var iw = img.naturalWidth || img.width;
-        var ih = img.naturalHeight || img.height;
+        if (!img) return false;
+        var iw = img.naturalWidth || img.displayWidth || img.width;
+        var ih = img.naturalHeight || img.displayHeight || img.height;
         if (!iw || !ih) return false;
         var size = radius * 2;
         var scale = Math.max(size / iw, size / ih);
@@ -5784,7 +5807,7 @@
             this.resolutionMultiplier = (function() {
                 if (typeof window._hxdQualityMultiplier !== 'undefined') return window._hxdQualityMultiplier;
                 try {
-                    var _qm = parseInt(localStorage.getItem("quality_mode"), 10);
+                    var _qm = parseInt(__hxdReadRenderSetting("quality_mode"), 10);
                     if (_qm === 0) return 0.9;
                 } catch (e) {}
                 return 1;
@@ -5813,7 +5836,7 @@
                 this.resolutionMultiplier = (function() {
                     if (typeof window._hxdQualityMultiplier !== 'undefined') return window._hxdQualityMultiplier;
                     try {
-                        var _qm = parseInt(localStorage.getItem("quality_mode"), 10);
+                        var _qm = parseInt(__hxdReadRenderSetting("quality_mode"), 10);
                         if (_qm === 0) return 0.9;
                     } catch (e) {}
                     return 1;
@@ -5825,7 +5848,7 @@
                 
                 // STRETCHED RESOLUTION - aplica o resolution scale (this.te)
                 try {
-                    var stretchedRes = localStorage.getItem('stretched_resolution');
+                    var stretchedRes = __hxdReadRenderSetting('stretched_resolution');
                     if (stretchedRes) {
                         var sr = JSON.parse(stretchedRes);
                         if (sr.width > 0 && sr.height > 0) {
@@ -6192,11 +6215,11 @@
             var posY = a.a.y;
             var hxdIsBallDisc = a && this.__hxdProBallDisc && a === this.__hxdProBallDisc;
             var proBallStyle =
-                null == b && hxdIsBallDisc && __hxdClientHasProAccess() ? _getProBallStyle(this.c, posX, posY, radius) : null;
+                null == b && hxdIsBallDisc && __hxdReadRenderProAccess() ? _getProBallStyle(this.c, posX, posY, radius) : null;
             var hxdAvatarProfile = m.j.Km.v() && playerId != null ? __hxdGetAvatarProfileForPlayer(playerId, playerTeam, localTeam) : null;
             var hxdAvatarImage = hxdAvatarProfile ? __hxdGetAvatarImageForProfile(hxdAvatarProfile) : null;
-            var hxdTeamBorderColor = hxdAvatarProfile ? __hxdGetTeamBorderColor(playerTeam) : null;
-            var hxdTeamBorderStyle = hxdAvatarProfile ? __hxdGetTeamBorderStyle() : null;
+            var hxdTeamBorderColor = hxdAvatarImage ? __hxdGetTeamBorderColor(playerTeam) : null;
+            var hxdTeamBorderStyle = hxdTeamBorderColor ? __hxdGetTeamBorderStyle() : null;
             if (hxdAvatarImage && __hxdDrawImageAvatar(this.c, hxdAvatarImage, posX, posY, radius, b && b.Ro, hxdTeamBorderColor, hxdTeamBorderStyle)) {
                 return;
             }
