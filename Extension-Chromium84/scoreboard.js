@@ -514,10 +514,7 @@
 
         if (!el) return;
 
-        el.classList.remove('pop');
-
-        void el.offsetWidth;
-
+        if (el.classList.contains('pop')) return;
         el.classList.add('pop');
 
         el.addEventListener('animationend', function onEnd() {
@@ -702,28 +699,6 @@
 
 
 
-    function observeGameState(doc) {
-
-        var gs = doc.querySelector('.game-state-view');
-
-        if (!gs || gs.hxdScoreboardObserved) return;
-
-        gs.hxdScoreboardObserved = true;
-
-        var mo = new MutationObserver(function () {
-
-            lastPushSig = '';
-
-            pushSync(doc, false);
-
-        });
-
-        mo.observe(gs, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
-
-    }
-
-
-
     function teardown(doc) {
 
         stopSync();
@@ -739,10 +714,6 @@
         if (root) root.remove();
 
         markActive(doc, false);
-
-        var gs = doc.querySelector('.game-state-view');
-
-        if (gs) gs.hxdScoreboardObserved = false;
 
     }
 
@@ -785,9 +756,6 @@
         markActive(doc, true);
 
         applyLayoutClasses(doc, true);
-
-        observeGameState(doc);
-
         bindTheme(doc);
 
         bindIntegratedButtons(doc);

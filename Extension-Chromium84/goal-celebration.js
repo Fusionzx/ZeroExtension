@@ -206,7 +206,8 @@
 
     function showOverlay(text) {
         if (!text) return;
-        removeOverlay();
+        stopGoalCelebration();
+        var generation = goalOverlayGeneration;
         var root = document.createElement('div');
         root.id = 'hxd-goal-anthem-overlay-root';
         root.setAttribute(
@@ -222,7 +223,7 @@
         w.textContent = text;
         root.appendChild(w);
         function doMount() {
-            mountOverlayNode(root);
+            if (generation === goalOverlayGeneration) mountOverlayNode(root);
         }
         if (typeof requestAnimationFrame === 'function') {
             requestAnimationFrame(function() {
@@ -277,6 +278,7 @@
             if (src) {
                 var au = new Audio(src);
                 au.volume = Math.min(1, ANT_VOL * masterVol());
+                activeGoalAudio = au;
                 au.play().catch(function() {});
                 return true;
             }
