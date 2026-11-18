@@ -5358,18 +5358,27 @@
     });
     var __hxdRenderCostAverage = 0;
     var __hxdAdaptiveFpsCap = 0;
+    var __hxdRenderCostSamples = 0;
+    var __hxdRenderCostWindowAt = 0;
     function __hxdRecordRenderCost(duration) {
         if (!Number.isFinite(duration) || duration < 0) return;
-        duration = Math.min(duration, 50);
-        __hxdRenderCostAverage = __hxdRenderCostAverage
-            ? __hxdRenderCostAverage * 0.95 + duration * 0.05
-            : duration;
-        if (__hxdAdaptiveFpsCap === 0 && __hxdRenderCostAverage <= 4) return;
-        if (__hxdAdaptiveFpsCap !== 0 && __hxdRenderCostAverage < 3) {
-            __hxdAdaptiveFpsCap = 0;
-            return;
+        var now = performance.now();
+        __hxdRenderCostAverage += Math.min(duration, 50);
+        __hxdRenderCostSamples++;
+        if (now - __hxdRenderCostWindowAt < 1000) return;
+        var average = __hxdRenderCostAverage / __hxdRenderCostSamples;
+        __hxdRenderCostAverage = 0;
+        __hxdRenderCostSamples = 0;
+        __hxdRenderCostWindowAt = now;
+        // Use stable tiers so a transient expensive frame cannot retune every frame.
+        if (average < 3) __hxdAdaptiveFpsCap = 0;
+        else if (average > 4) {
+            var budget = 600 / average;
+            var tiers = [60, 75, 120, 144, 240];
+            var cap = 60;
+            for (var i = 0; i < tiers.length; i++) if (tiers[i] <= budget) cap = tiers[i];
+            __hxdAdaptiveFpsCap = cap;
         }
-        __hxdAdaptiveFpsCap = Math.max(60, Math.min(240, Math.floor(400 / __hxdRenderCostAverage)));
     }
     function __hxdFpsRenderAllowed(state) {
         if (document.hidden) {
@@ -5378,6 +5387,7 @@
             return false;
         }
         var now = performance.now();
+        if (state.__hxdLastFrameCheck == null) __hxdResetFpsResumeClock();
         if (state.__hxdLastFrameCheck != null && now - state.__hxdLastFrameCheck > 250) {
             __hxdResetFpsResumeClock();
         }
@@ -5395,8 +5405,11 @@
             return true;
         }
         var interval = 1000 / limit;
-        if (state.__hxdLastRenderAt && now - state.__hxdLastRenderAt < interval) return false;
-        state.__hxdLastRenderAt = now;
+        var elapsed = now - state.__hxdLastRenderAt;
+        if (state.__hxdLastRenderAt && elapsed + 0.1 < interval) return false;
+        // Carry the fractional interval forward instead of losing it each frame.
+        state.__hxdLastRenderAt = state.__hxdLastRenderAt && elapsed < 250
+            ? now - Math.max(0, elapsed % interval) : now;
         return true;
     }
     function __hxdBeginAvatarOverlayFrame() {
