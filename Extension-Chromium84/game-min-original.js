@@ -5486,7 +5486,8 @@
             return false;
         }
     }
-    function __hxdDecodeGifFallback(bytes) {
+    async function __hxdDecodeGifFallback(bytes) {
+        if (bytes.byteLength > 8 * 1024 * 1024) throw new Error("GIF exceeds decode budget");
         var b = new Uint8Array(bytes), p = 6;
         function u16() { return b[p++] | (b[p++] << 8); }
         function palette(n) { var a = []; for (var i = 0; i < n; i++) a.push([b[p++], b[p++], b[p++]]); return a; }
@@ -5499,20 +5500,38 @@
             return out;
         }
         var width = u16(), height = u16(), packed = b[p++]; p += 2;
+        if (!width || !height || width * height > 262144) throw new Error("Invalid GIF dimensions");
         var global = (packed & 128) ? palette(1 << ((packed & 7) + 1)) : null;
         var canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height; var cctx = canvas.getContext('2d');
         var frames = [], durations = [], delay = 100, transparent = null, disposal = 0;
         while (p < b.length) { var marker = b[p++]; if (marker === 59) break; if (marker === 33) { var label = b[p++]; if (label === 249) { p++; var gp = b[p++], rawDelay = u16() * 10; delay = rawDelay <= 20 ? 100 : rawDelay; transparent = (gp & 1) ? b[p++] : (p++, null); disposal = (gp >> 2) & 7; p++; } else blocks(); continue; } if (marker !== 44) break;
-            var x = u16(), y = u16(), w = u16(), h = u16(), ip = b[p++], local = (ip & 128) ? palette(1 << ((ip & 7) + 1)) : null, pal = local || global, min = b[p++], indexes = lzw(blocks(), min, w * h), image = cctx.createImageData(w, h);
+            var x = u16(), y = u16(), w = u16(), h = u16(), ip = b[p++];
+            if (!w || !h || w * h > 262144 || frames.length >= 256 || (frames.length + 1) * width * height > 4194304) break;
+            var local = (ip & 128) ? palette(1 << ((ip & 7) + 1)) : null, pal = local || global, min = b[p++], indexes = lzw(blocks(), min, w * h), image = cctx.createImageData(w, h);
             for (var i = 0; i < indexes.length; i++) { var col = pal[indexes[i]] || [0, 0, 0], q = i * 4; if (transparent !== null && indexes[i] === transparent) image.data[q + 3] = 0; else { image.data[q] = col[0]; image.data[q + 1] = col[1]; image.data[q + 2] = col[2]; image.data[q + 3] = 255; } }
             var tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h; var tmpCtx = tmp.getContext('2d'); tmpCtx.putImageData(image, 0, 0); cctx.imageSmoothingEnabled = false; cctx.drawImage(tmp, x, y); var copy = document.createElement('canvas'); copy.width = width; copy.height = height; var copyCtx = copy.getContext('2d'); copyCtx.imageSmoothingEnabled = false; copyCtx.drawImage(canvas, 0, 0); frames.push(copy); durations.push(delay);
+            await new Promise(function(resolve) { setTimeout(resolve, 0); });
             if (disposal === 2) cctx.clearRect(x, y, w, h); delay = 100; transparent = null; disposal = 0;
         }
         return { frames: frames, durations: durations };
     }
-    function __hxdApplyGifFallback(cached, bytes) {
-        var fallback = __hxdDecodeGifFallback(bytes);
+    async function __hxdApplyGifFallback(cached, bytes) {
+        if (cached.fallbackPending) return;
+        cached.fallbackPending = true;
+        var decoder = cached.decoder;
         cached.decoder = null;
+        var fallback;
+        try {
+            if (decoder) decoder.close();
+            fallback = await __hxdDecodeGifFallback(bytes);
+        } catch (error) {
+            cached.failed = true;
+            return;
+        } finally {
+            cached.fallbackPending = false;
+            cached.decoderStarting = false;
+            cached.gifBytes = null;
+        }
         cached.frames = fallback.frames;
         cached.frameDurations = fallback.durations;
         cached.frameIndex = 0;
@@ -5525,7 +5544,7 @@
     }
     function __hxdStartAnimatedAvatarDecoder(cached, url) {
         try {
-            if (!cached || cached.decoder || cached.decoderStarting || cached.frames) return;
+            if (!cached || cached.decoder || cached.decoderStarting || cached.fallbackPending || cached.frames) return;
             var urlLooksLikeGif = /^data:image\/gif/i.test(String(url || '')) || /\.gif(?:[?#]|$)/i.test(String(url || ''));
             cached.decoderStarting = true;
             fetch(url).then(function(response) {
