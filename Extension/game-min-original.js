@@ -5436,7 +5436,7 @@
         if (state.__hxdLastRenderAt && elapsed + 0.1 < interval) return false;
         // Carry the fractional interval forward instead of losing it each frame.
         state.__hxdLastRenderAt = state.__hxdLastRenderAt && elapsed < 250
-            ? now - Math.max(0, elapsed % interval) : now;
+            ? now - (elapsed < interval ? elapsed - interval : elapsed % interval) : now;
         return true;
     }
     function __hxdBeginAvatarOverlayFrame() {
@@ -5838,6 +5838,7 @@
         }
         Bs() {
             if (null != this.na.parentElement) {
+                if (this.__hxdCanvasSized && performance.now() < __hxdChatLayoutUntil) return;
                 this.resolutionMultiplier = (function() {
                     if (typeof window._hxdQualityMultiplier !== 'undefined') return window._hxdQualityMultiplier;
                     try {
@@ -5863,7 +5864,14 @@
                     }
                 } catch(e) {}
                 
-                if (this.__hxdCanvasSized && performance.now() < __hxdChatLayoutUntil) return;
+                // Limit the pixel workload when drawing through the normal compositor.
+                const pixelBudget = 1920 * 1080;
+                if (!this.Fp && c * a > pixelBudget) {
+                    const scale = Math.sqrt(pixelBudget / (c * a));
+                    this.resolutionMultiplier *= scale;
+                    c = Math.max(1, Math.floor(c * scale));
+                    a = Math.max(1, Math.floor(a * scale));
+                }
                 if (this.na.width !== c) this.na.width = c;
                 if (this.na.height !== a) this.na.height = a;
                 this.__hxdCanvasSized = true;
