@@ -5074,8 +5074,12 @@
             }
         }
         Af() {
-            let a = "" + this.pk();
-            this.f.style.height = a + "px"
+            const height = this.pk() + "px";
+            if (this.f.style.height === height) return;
+            this.f.style.transitionProperty = "none";
+            this.f.style.height = height;
+            __hxdChatLayoutUntil = performance.now() + 80;
+            __hxdInvalidateCanvasLayout();
         }
         pk() {
             let a = gc(m.j.kk.v());
@@ -5335,6 +5339,7 @@
     document.addEventListener("visibilitychange", function() {
         if (!document.hidden) __hxdResetFpsResumeClock();
     });
+    var __hxdChatLayoutUntil = 0;
     var __hxdCanvasRects = new WeakMap();
     var __hxdCanvasLayoutVersion = 0;
     function __hxdInvalidateCanvasLayout() { __hxdCanvasLayoutVersion++; }
@@ -5858,9 +5863,10 @@
                     }
                 } catch(e) {}
                 
-                if (this.na.width != c || this.na.height != a)
-                    this.na.width = c,
-                    this.na.height = a
+                if (this.__hxdCanvasSized && performance.now() < __hxdChatLayoutUntil) return;
+                if (this.na.width !== c) this.na.width = c;
+                if (this.na.height !== a) this.na.height = a;
+                this.__hxdCanvasSized = true;
             }
         }
         Rc(a, b) {
