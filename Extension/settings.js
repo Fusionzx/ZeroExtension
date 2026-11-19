@@ -4081,9 +4081,9 @@
             }
 
             function defaultBinds() {
-                var a = [];
+                var a = [[]];
                 var i;
-                for (i = 0; i < 9; i++) a.push(['Digit' + i]);
+                for (i = 0; i < 8; i++) a.push(['Digit' + i]);
                 return a;
             }
 
@@ -4094,6 +4094,9 @@
                         var arr = JSON.parse(raw);
                         if (Array.isArray(arr) && arr.length === 9) {
                             var def = defaultBinds();
+                            if (arr.every(function(row, index) {
+                                return Array.isArray(row) && row.length === 1 && row[0] === 'Digit' + index;
+                            })) return def;
                             for (var k = 0; k < 9; k++) {
                                 var row = arr[k];
                                 if (Array.isArray(row)) {

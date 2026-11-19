@@ -1259,9 +1259,9 @@
     var CAMERA_EXTRA_STORAGE = 'hax_input_camera_extra_v2';
 
     function defaultCameraExtraBinds() {
-        var out = [];
+        var out = [[]];
         var z;
-        for (z = 0; z < 9; z++) out.push(['Digit' + z]);
+        for (z = 0; z < 8; z++) out.push(['Digit' + z]);
         return out;
     }
 
@@ -1272,6 +1272,9 @@
                 var arr = JSON.parse(raw);
                 if (Array.isArray(arr) && arr.length === 9) {
                     var def = defaultCameraExtraBinds();
+                    if (arr.every(function(row, index) {
+                        return Array.isArray(row) && row.length === 1 && row[0] === 'Digit' + index;
+                    })) return def;
                     for (var k = 0; k < 9; k++) {
                         var row = arr[k];
                         if (Array.isArray(row)) {
@@ -1311,12 +1314,13 @@
         } catch (e2) {}
     }
 
-    /** Índice de modo de cámara 0..8 → misma acción que tecla 0..8 del teclado (48+k). */
+    /** Send the native preset number. Slot zero represents Dynamic. */
     function fireCameraMode(modeIndex) {
         if (modeIndex < 0 || modeIndex > 8) return;
-        var kc = 48 + modeIndex;
-        var keyChar = modeIndex === 0 ? '0' : String(modeIndex);
-        var code = 'Digit' + modeIndex;
+        var presetKey = modeIndex === 0 ? 8 : modeIndex - 1;
+        var kc = 48 + presetKey;
+        var keyChar = String(presetKey);
+        var code = 'Digit' + presetKey;
         try {
             var ev = new KeyboardEvent('keydown', {
                 bubbles: true,
