@@ -97,7 +97,7 @@
         fps_limit: '0',
         resolution_scale: '1',
         viewmode: '-1',
-        view_mode: '-1',
+        view_mode: '0',
         low_latency_canvas: '0',
         team_colors: '1',
         sound_main: '1',

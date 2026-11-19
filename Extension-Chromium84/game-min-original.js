@@ -4459,15 +4459,11 @@
                         preventScroll: !0
                     });
                 else if ("ViewModeNext" == d) {
-                    let v = m.j.Rd.v()
-                      , idx = v + 1;
-                    idx = (idx + 1) % 9;
-                    m.j.Rd.ha(idx - 1)
+                    let v = m.j.Rd.v();
+                    m.j.Rd.ha(v < 0 ? 0 : (v + 1) % 8)
                 } else if ("ViewModePrev" == d) {
-                    let v = m.j.Rd.v()
-                      , idx = v + 1;
-                    idx = (idx + 8) % 9;
-                    m.j.Rd.ha(idx - 1)
+                    let v = m.j.Rd.v();
+                    m.j.Rd.ha(v < 0 ? 7 : (v + 7) % 8)
                 } else if ("ToggleMenu" == d)
                     c.l.Zk() ? c.l.ab(null) : c.l.we(!c.l.od);
                 else if ("ToggleStadium120" == d && null != c.za.U.M) {
@@ -4565,31 +4561,31 @@
                 a.preventDefault();
                 break;
             case 48:
-                c ? this.W.Fa(a) : b.ha(0);
+                !a.isTrusted ? b.ha(0) : c && this.W.Fa(a);
                 break;
             case 49:
-                c ? this.W.Fa(a) : b.ha(1);
+                !a.isTrusted ? b.ha(1) : c && this.W.Fa(a);
                 break;
             case 50:
-                c ? this.W.Fa(a) : b.ha(2);
+                !a.isTrusted ? b.ha(2) : c && this.W.Fa(a);
                 break;
             case 51:
-                c ? this.W.Fa(a) : b.ha(3);
+                !a.isTrusted ? b.ha(3) : c && this.W.Fa(a);
                 break;
             case 52:
-                c ? this.W.Fa(a) : b.ha(4);
+                !a.isTrusted ? b.ha(4) : c && this.W.Fa(a);
                 break;
             case 53:
-                c ? this.W.Fa(a) : b.ha(5);
+                !a.isTrusted ? b.ha(5) : c && this.W.Fa(a);
                 break;
             case 54:
-                c ? this.W.Fa(a) : b.ha(6);
+                !a.isTrusted ? b.ha(6) : c && this.W.Fa(a);
                 break;
             case 55:
-                c ? this.W.Fa(a) : b.ha(7);
+                !a.isTrusted ? b.ha(7) : c && this.W.Fa(a);
                 break;
             case 56:
-                c ? this.W.Fa(a) : b.ha(8);
+                !a.isTrusted ? b.ha(-1) : c && this.W.Fa(a);
                 break;
             case 80:
                 if (!c && null != this.za.U.M) {
@@ -7367,7 +7363,7 @@
             }
             let f = Ac.pn();
             this.pe = e("player_name", "", 25);
-            this.Rd = d("view_mode", -1);
+            this.Rd = d("view_mode", 0);
             this.Rh = d("fps_limit", 0);
             this.Ah = e("avatar", null, 2);
             e("rctoken", null, 1024);
@@ -8956,15 +8952,11 @@
                         preventScroll: !0
                     });
                 else if ("ViewModeNext" == d) {
-                    let v = m.j.Rd.v()
-                      , idx = v + 1;
-                    idx = (idx + 1) % 9;
-                    m.j.Rd.ha(idx - 1)
+                    let v = m.j.Rd.v();
+                    m.j.Rd.ha(v < 0 ? 0 : (v + 1) % 8)
                 } else if ("ViewModePrev" == d) {
-                    let v = m.j.Rd.v()
-                      , idx = v + 1;
-                    idx = (idx + 8) % 9;
-                    m.j.Rd.ha(idx - 1)
+                    let v = m.j.Rd.v();
+                    m.j.Rd.ha(v < 0 ? 7 : (v + 7) % 8)
                 } else if ("ToggleMenu" == d)
                     b.l.Zk() ? b.l.ab(null) : b.l.we(!b.l.od);
                 else if ("StartMatch" == d)
@@ -9199,31 +9191,31 @@
                 a.preventDefault();
                 break;
             case 48:
-                c ? this.W.Fa(a) : b.ha(0);
+                !a.isTrusted ? b.ha(0) : c && this.W.Fa(a);
                 break;
             case 49:
-                c ? this.W.Fa(a) : b.ha(1);
+                !a.isTrusted ? b.ha(1) : c && this.W.Fa(a);
                 break;
             case 50:
-                c ? this.W.Fa(a) : b.ha(2);
+                !a.isTrusted ? b.ha(2) : c && this.W.Fa(a);
                 break;
             case 51:
-                c ? this.W.Fa(a) : b.ha(3);
+                !a.isTrusted ? b.ha(3) : c && this.W.Fa(a);
                 break;
             case 52:
-                c ? this.W.Fa(a) : b.ha(4);
+                !a.isTrusted ? b.ha(4) : c && this.W.Fa(a);
                 break;
             case 53:
-                c ? this.W.Fa(a) : b.ha(5);
+                !a.isTrusted ? b.ha(5) : c && this.W.Fa(a);
                 break;
             case 54:
-                c ? this.W.Fa(a) : b.ha(6);
+                !a.isTrusted ? b.ha(6) : c && this.W.Fa(a);
                 break;
             case 55:
-                c ? this.W.Fa(a) : b.ha(7);
+                !a.isTrusted ? b.ha(7) : c && this.W.Fa(a);
                 break;
             case 56:
-                c ? this.W.Fa(a) : b.ha(8);
+                !a.isTrusted ? b.ha(-1) : c && this.W.Fa(a);
                 break;
             case 80:
                 c ? this.W.Fa(a) : this.an();
@@ -13479,7 +13471,7 @@
             0 > fpsLimitValue && (fpsLimitValue = 0);
             m.j.Rh.ha(fpsLimitValue);
             m.j.Mi.ha(d("resolution_scale", 1));
-            m.j.Rd.ha(null != ls.getItem("view_mode") ? c("view_mode", -1) : c("viewmode", -1));
+            m.j.Rd.ha(null != ls.getItem("view_mode") ? c("view_mode", 0) : c("viewmode", 0));
             m.j.kk.ha(c("chat_height", 160));
             m.j.Hh.ha(c("chat_focus_height", 140));
             m.j.Ih.ha(d("chat_opacity", .8));
