@@ -165,6 +165,7 @@
         }
         removeOverlay();
     }
+    window.__hxdStopGoalCelebration = stopGoalCelebration;
     function removeOverlay() {
         var root = document.getElementById('hxd-goal-anthem-overlay-root');
         if (root && root.parentNode) root.parentNode.removeChild(root);
