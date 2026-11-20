@@ -5961,6 +5961,11 @@
                 this.c.resetTransform();
                 this.c.translate(this.na.width / 2, b + (this.na.height - b - k) / 2);
                 this.xr(c);
+                if (this.__hxdPreviousMatchPhase === 2 && c.Cb < 2) {
+                    this.Cd.clearGoalBanners();
+                    if (typeof window.__hxdStopGoalCelebration === "function") window.__hxdStopGoalCelebration();
+                }
+                this.__hxdPreviousMatchPhase = c.Cb;
                 0 >= c.Ta && m.j.Um.v() && (this.Cd.A(d),
                 this.Cd.Rc(this.c));
                 this.Ug.clear();
@@ -10392,7 +10397,8 @@
                         hxdGoalHandled = window.__hxdGoalCelebrationHandle(d, c, a) === true;
                     }
                 } catch (hxdGe) {}
-                try {
+                if (!hxdGoalHandled && !window.__hxdGoalCelebrateMuteNative) try {
+                    var hxdGoalCache;
                     function hxdCleanNick(n) {
                         return String(n || "").replace(/\u200B/g, "").trim();
                     }
@@ -10409,8 +10415,8 @@
                             me = hxdCleanNick(localStorage.getItem("haxball_nick") || localStorage.getItem("haxclient_my_nick") || "");
                         } catch (eMe) {}
                         try {
-                            var cache = JSON.parse(localStorage.getItem("haxclient_verified_cache") || "null") || {};
-                            cfg = cache[clean] || cache[nick] || null;
+                            if (!hxdGoalCache) hxdGoalCache = JSON.parse(localStorage.getItem("haxclient_verified_cache") || "null") || {};
+                            cfg = hxdGoalCache[clean] || hxdGoalCache[nick] || null;
                         } catch (eCache) {}
                         if (!cfg && clean === me) {
                             try {
@@ -10671,6 +10677,11 @@
         }
         Pa(a) {
             this.eb.push(a)
+        }
+        clearGoalBanners() {
+            const isGoal = banner => banner === this.nr || banner === this.io || banner.__hxdGoalCustom;
+            if (this.eb.length && isGoal(this.eb[0])) this.Wc = 0;
+            this.eb = this.eb.filter(banner => !isGoal(banner));
         }
         uo() {
             this.eb = [];
