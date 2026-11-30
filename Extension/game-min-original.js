@@ -4518,7 +4518,7 @@
         sf() {
             this.Re = window.requestAnimationFrame(M(this, this.sf));
             this.za.A();
-            if (__hxdFpsRenderAllowed(this)) { let start = performance.now(); this.Rc(); __hxdRecordRenderCost(performance.now() - start) }
+            if (__hxdFpsRenderAllowed(this)) this.Rc();
         }
         Rc() {
             this.se.A();
@@ -5379,30 +5379,6 @@
     window.addEventListener("storage", function(e) {
         if (e.key === "fps_limit") __hxdFpsLimitReadAt = -Infinity;
     });
-    var __hxdRenderCostAverage = 0;
-    var __hxdAdaptiveFpsCap = 0;
-    var __hxdRenderCostSamples = 0;
-    var __hxdRenderCostWindowAt = 0;
-    function __hxdRecordRenderCost(duration) {
-        if (!Number.isFinite(duration) || duration < 0) return;
-        var now = performance.now();
-        __hxdRenderCostAverage += Math.min(duration, 50);
-        __hxdRenderCostSamples++;
-        if (now - __hxdRenderCostWindowAt < 1000) return;
-        var average = __hxdRenderCostAverage / __hxdRenderCostSamples;
-        __hxdRenderCostAverage = 0;
-        __hxdRenderCostSamples = 0;
-        __hxdRenderCostWindowAt = now;
-        // Use stable tiers so a transient expensive frame cannot retune every frame.
-        if (average < 3) __hxdAdaptiveFpsCap = 0;
-        else if (average > 4) {
-            var budget = 600 / average;
-            var tiers = [60, 75, 120, 144, 240];
-            var cap = 60;
-            for (var i = 0; i < tiers.length; i++) if (tiers[i] <= budget) cap = tiers[i];
-            __hxdAdaptiveFpsCap = cap;
-        }
-    }
     function __hxdFpsRenderAllowed(state) {
         if (document.hidden) {
             state.__hxdLastRenderAt = 0;
@@ -5418,21 +5394,26 @@
         var limit = __hxdReadFpsLimit(now);
         // Recovery affects rendering only; the saved preference remains authoritative.
         if (now < __hxdFpsRecoveryUntil) limit = limit > 0 ? Math.min(limit, 240) : 240;
-        if (__hxdAdaptiveFpsCap) limit = limit > 0 ? Math.min(limit, __hxdAdaptiveFpsCap) : __hxdAdaptiveFpsCap;
         if (state.__hxdFpsResumeGeneration !== __hxdFpsResumeGeneration) {
             state.__hxdFpsResumeGeneration = __hxdFpsResumeGeneration;
             state.__hxdLastRenderAt = 0;
         }
         if (limit <= 0) {
             state.__hxdLastRenderAt = 0;
+            state.__hxdLastLimit = 0;
             return true;
         }
         var interval = 1000 / limit;
+        if (state.__hxdLastLimit !== limit || !state.__hxdLastRenderAt) {
+            state.__hxdLastLimit = limit;
+            state.__hxdLastRenderAt = now;
+            return true;
+        }
         var elapsed = now - state.__hxdLastRenderAt;
-        if (state.__hxdLastRenderAt && elapsed + 0.1 < interval) return false;
-        // Carry the fractional interval forward instead of losing it each frame.
-        state.__hxdLastRenderAt = state.__hxdLastRenderAt && elapsed < 250
-            ? now - (elapsed < interval ? elapsed - interval : elapsed % interval) : now;
+        // Include timestamp rounding in the interval count, not only the eligibility check.
+        var intervals = Math.floor((elapsed + 0.1) / interval);
+        if (intervals < 1) return false;
+        state.__hxdLastRenderAt += intervals * interval;
         return true;
     }
     function __hxdBeginAvatarOverlayFrame() {
@@ -9125,7 +9106,7 @@
             this.Re = window.requestAnimationFrame(M(this, this.sf));
             this.W.A();
             this.za.A();
-            if (__hxdFpsRenderAllowed(this)) { let start = performance.now(); this.Rc(); __hxdRecordRenderCost(performance.now() - start) }
+            if (__hxdFpsRenderAllowed(this)) this.Rc();
         }
         Rc() {
             var a = window.performance.now();
