@@ -5907,6 +5907,10 @@
                 for (t = e.qb; r < t.length; )
                     this.vr(t[r++], h);
                 m.j.hxdHideOffscreenArrows.v() || this.ur(a, n, l);
+                // Keep player sprites and names smooth even when the field uses nearest-neighbor filtering.
+                this.c.imageSmoothingEnabled = true;
+                this.c.mozImageSmoothingEnabled = true;
+                if (!m.j.Qm.v()) this.c.imageSmoothingQuality = "medium";
                 this.wr(a, f);
                 null != g && (this._hxdIndName = f && f.D ? f.D : "") && this.yr(g.a);
                 this._localPlayerBody = g;

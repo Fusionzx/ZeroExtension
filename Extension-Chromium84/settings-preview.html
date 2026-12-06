@@ -3009,12 +3009,21 @@
   function applyAvatarVisibilityPayload(data, force) {
     if (!data || typeof data !== 'object') return;
     if (!force && Date.now() < avatarVisLocalEditUntil) return;
-    var disabled = readPayloadBool(data.avatar_disabled, false);
+    // A saved local choice is authoritative even when the server returns an older profile.
+    var storedDisabled = null;
+    try { storedDisabled = storageWin().localStorage.getItem(AVATAR_DISABLED_KEY); } catch (eParent) {}
+    if (storedDisabled !== "0" && storedDisabled !== "1") {
+      try { storedDisabled = localStorage.getItem(AVATAR_DISABLED_KEY); } catch (eLocal) {}
+    }
+    var hasLocalDisabled = storedDisabled === "0" || storedDisabled === "1";
+    var disabled = hasLocalDisabled ? storedDisabled === "1" : readPayloadBool(data.avatar_disabled, false);
     var selfOnly = readPayloadBool(data.avatar_visible_self_only, true);
     var visibleAll = !disabled && !selfOnly &&
       readPayloadBool(data.avatar_visible_team, false) &&
       readPayloadBool(data.avatar_visible_rival, false);
-    writeAvatarVisToggle(AVATAR_DISABLED_KEY, disabled, { silent: true });
+    if (!hasLocalDisabled && data.avatar_disabled != null && data.avatar_disabled !== "") {
+      writeAvatarVisToggle(AVATAR_DISABLED_KEY, disabled, { silent: true });
+    }
     writeAvatarVisToggle(AVATAR_VIS_SELF_KEY, selfOnly, { silent: true });
     writeAvatarVisToggle(AVATAR_VIS_ALL_KEY, visibleAll, { silent: true });
     writeAvatarVisToggle(AVATAR_VIS_TEAM_KEY, visibleAll, { silent: true });
@@ -4144,7 +4153,7 @@
     opt_lowlat_h: { es: 'Renderizado desincronizado: menos delay entre tu input y la pantalla.', en: 'Desynchronized rendering: less delay between input and screen.', pt: 'Renderização dessincronizada: menos delay entre input e tela.' },
     opt_mindelay: { es: 'Delay de input al mínimo', en: 'Minimum input delay', pt: 'Delay de input no mínimo' },
     opt_mindelay_h: { es: 'Fuerza 0 de tolerancia: el input más directo posible.', en: 'Forces 0 tolerance: the most direct input possible.', pt: 'Força 0 de tolerância: o input mais direto possível.' },
-    opt_nosmooth: { es: 'Sin suavizado de imagen', en: 'No image smoothing', pt: 'Sem suavização de imagem' },
+    opt_nosmooth: { es: 'Sin suavizado del campo', en: 'No field smoothing', pt: 'Sem suavização do campo' },
     opt_nosmooth_h: { es: 'Evita el filtrado de texturas y reduce trabajo de GPU.', en: 'Skips texture filtering and reduces GPU work.', pt: 'Evita filtragem de texturas e reduz trabalho da GPU.' },
     perf_culling: { es: 'Culling automático', en: 'Automatic culling', pt: 'Culling automático' },
     perf_culling_h: { es: 'Se activa solo en mapas pesados y omite lo que queda fuera de pantalla.', en: 'Activates only on heavy maps and skips off-screen drawing.', pt: 'Ativa somente em mapas pesados e não desenha o que está fora da tela.' },

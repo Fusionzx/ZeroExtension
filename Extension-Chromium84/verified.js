@@ -1109,7 +1109,7 @@
         // Image avatars are private to their owner. Remote profiles may still
         // carry metadata from the API, but must never render their image here.
         if (!isLocal) return null;
-        var disabled = data.avatar_disabled !== undefined ? readAvatarBool(data.avatar_disabled, false) : (isLocal ? getAvatarStorageToggle('hxd_avatar_disabled', myAvatarDisabled) : false);
+        var disabled = getAvatarStorageToggle('hxd_avatar_disabled', readAvatarBool(data.avatar_disabled, myAvatarDisabled));
         var avatarUrl = data.avatar_url || (isLocal ? getResolvedMyAvatarUrl() : null);
         if (disabled || !avatarUrl) return null;
         var discordId = data.discord_id || (isLocal ? myDiscordId : null);
