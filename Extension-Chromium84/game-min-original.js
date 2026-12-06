@@ -6238,11 +6238,12 @@
                 this.c.strokeStyle = b.Ro;
                 this.c.beginPath();
                 this.c.arc(posX, posY, radius, 0, _TWO_PI, false);
-                var s = radius / 32;
+                const textureCenter = 32 * __hxdPlayerTextureScale;
+                var s = radius / textureCenter;
                 this.c.save();
                 this.c.translate(posX, posY);
                 this.c.scale(s, s);
-                this.c.translate(-32, -32);
+                this.c.translate(-textureCenter, -textureCenter);
                 this.c.fill();
                 this.c.restore();
                 this.c.stroke();
@@ -6687,6 +6688,7 @@
         } catch (eCache) {}
         return result
     }
+    const __hxdPlayerTextureScale = 3;
     class Db {
         constructor() {
             this.mg = !1;
@@ -6695,22 +6697,22 @@
             this.Zf = "";
             this.mb = new ta;
             let a = window.document.createElement("canvas");
-            a.width = 64;
-            a.height = 64;
+            a.width = a.height = 64 * __hxdPlayerTextureScale;
             this.Kb = a.getContext("2d", null);
             this.$j = null;
             this.Mo()
         }
         Mo() {
             let a = window.document.createElement("canvas");
-            a.width = 160;
-            a.height = 34;
+            a.width = 160 * __hxdPlayerTextureScale;
+            a.height = 34 * __hxdPlayerTextureScale;
             this.Ul = a.getContext("2d", null)
         }
         As() {
             let a = this.Ul;
             a.resetTransform();
-            a.clearRect(0, 0, 160, 34);
+            a.clearRect(0, 0, a.canvas.width, a.canvas.height);
+            a.scale(__hxdPlayerTextureScale, __hxdPlayerTextureScale);
             a.font = "26px sans-serif";
             a.fillStyle = "white";
             160 < a.measureText(this.D).width ? (a.textAlign = "left",
@@ -6719,7 +6721,7 @@
             a.fillText(this.D, 0, 0)
         }
         Yo(a, b, c) {
-            a.drawImage(this.Ul.canvas, 0, 0, 160, 34, b - 40, c - 34, 80, 17)
+            a.drawImage(this.Ul.canvas, b - 40, c - 34, 80, 17)
         }
         A(a, b, c) {
             if (null != a.I) {
@@ -6740,14 +6742,15 @@
         qr(a) {
             let b = this.mb.hb;
             if (!(1 > b.length)) {
+                this.Kb.clearRect(0, 0, this.Kb.canvas.width, this.Kb.canvas.height);
                 this.Kb.save();
+                this.Kb.scale(__hxdPlayerTextureScale, __hxdPlayerTextureScale);
                 this.Kb.translate(32, 32);
                 this.Kb.rotate(3.141592653589793 * this.mb.sd / 128);
                 for (var c = -32, d = 64 / b.length, e = 0; e < b.length; )
                     this.Kb.fillStyle = V.nc(b[e++]),
                     this.Kb.fillRect(c, -32, d + 4, 64),
                     c += d;
-                this.Kb.restore();
                 if (null != a && "" !== a) {
                     this.Kb.fillStyle = V.nc(this.mb.pd);
                     this.Kb.textAlign = "center";
@@ -6755,6 +6758,7 @@
                     this.Kb.font = "900 34px 'Arial Black','Arial Bold',Gadget,sans-serif";
                     this.Kb.fillText(a, 32, 44);
                 }
+                this.Kb.restore();
                 this.$j = this.Kb.createPattern(this.Kb.canvas, "no-repeat")
             }
         }
