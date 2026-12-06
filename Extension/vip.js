@@ -595,8 +595,6 @@
         var nickGradient = settings.nick_gradient || '';
         var customBannerC1 = settings.custom_banner_color1 || '#6366f1';
         var customBannerC2 = settings.custom_banner_color2 || '#8b5cf6';
-        var goalAnthemEn = !!(settings.goal_anthem_enabled === true || settings.goal_anthem_enabled === 1 || settings.goal_anthem_enabled === '1');
-        var goalAnthemUrl = settings.goal_anthem_audio_url != null ? String(settings.goal_anthem_audio_url) : '';
 
         var bannerOpts = '';
         for (var bk in PRO_BANNERS) bannerOpts += '<option value="' + bk + '"' + (bk === currentBanner ? ' selected' : '') + '>' + t(PRO_BANNERS[bk].name) + '</option>';
@@ -617,9 +615,6 @@
             '</button>' +
             '<button type="button" class="tm-tab" data-pro-tab="sounds">' +
             t('Pro nav sonidos') +
-            '</button>' +
-            '<button type="button" class="tm-tab" data-pro-tab="goal">' +
-            t('Pro nav goal') +
             '</button></nav>' +
             '<div class="prx-scroll">' +
             '<div id="pro-tab-profile" class="prx-tab">' +
@@ -788,64 +783,7 @@
             t('Pro sounds save') +
             '</button>' +
             '<p id="pro-sounds-msg" class="prx-toast"></p></div>' +
-            '<div id="pro-tab-goal" class="prx-tab" style="display:none">' +
-            '<section class="prx-sec">' +
-            '<p class="prx-cap">' +
-            t('Pro goal sec about') +
-            '</p>' +
-            '<p class="prx-note">' +
-            t('Pro goal intro') +
-            '</p></section>' +
-            '<div class="prx-rule"></div>' +
-            '<section class="prx-sec">' +
-            '<p class="prx-cap">' +
-            t('Pro goal sec opts') +
-            '</p>' +
-            '<div class="prx-stack">' +
-            '<div class="prx-field">' +
-            '<div class="prx-row">' +
-            '<span class="prx-tag">' +
-            t('Pro goal enable tag') +
-            '</span>' +
-            '<label class="prx-mini"><input type="checkbox" id="goal-anthem-enabled"' +
-            (goalAnthemEn ? ' checked' : '') +
-            '><span>' +
-            t('Pro goal enable act') +
-            '</span></label>' +
-            '</div>' +
-            '<p class="prx-hint">' +
-            t('Pro goal enable') +
-            '</p></div>' +
-            '<div class="prx-field">' +
-            '<label class="prx-lbl" for="goal-anthem-text">' +
-            t('Pro goal text lbl') +
-            '</label>' +
-            '<input id="goal-anthem-text" class="prx-input" maxlength="20" placeholder="' +
-            escapeAttr(t('Pro goal text ph')) +
-            '" />' +
-            '<p class="prx-hint">' +
-            t('Pro goal text hint') +
-            '</p></div>' +
-            '<div class="prx-field">' +
-            '<label class="prx-lbl" for="goal-anthem-url">' +
-            t('Pro goal url lbl') +
-            '</label>' +
-            '<input type="url" id="goal-anthem-url" class="prx-input" value="' +
-            escapeAttr(goalAnthemUrl) +
-            '" placeholder="https://…" maxlength="600" />' +
-            '<p class="prx-hint">' +
-            t('Pro goal url hint') +
-            '</p></div></div></section>' +
-            '<button type="button" id="pro-goal-save" class="prx-btn">' +
-            t('Pro goal save') +
-            '</button>' +
-            '<p id="pro-goal-msg" class="prx-toast"></p>' +
-            '<p class="prx-note prx-note--ctr prx-foot">' +
-            t('Pro goal foot hint') +
-            '</p></div></div></div>';
-
-        var goalTxtEl0 = popup.querySelector('#goal-anthem-text');
-        if (goalTxtEl0 && settings.goal_anthem_text != null) goalTxtEl0.value = String(settings.goal_anthem_text).slice(0, 20);
+            '</div></div>';
 
         var legEl = popup.querySelector('#preview-badge-legend');
         if (legEl) {
@@ -903,9 +841,6 @@
         var previewNick = popup.querySelector('#preview-nick');
         var previewBadge = popup.querySelector('#preview-badge');
         var previewBall = popup.querySelector('#preview-ball');
-        var goalAnthemEnEl = popup.querySelector('#goal-anthem-enabled');
-        var goalAnthemTextEl = popup.querySelector('#goal-anthem-text');
-        var goalAnthemUrlEl = popup.querySelector('#goal-anthem-url');
 
         if (closeBtn) closeBtn.onclick = closeProUi;
 
@@ -922,9 +857,6 @@
                 nick_gradient: nickGradCheck.checked ? nickGrad1.value + ',' + nickGrad2.value : '',
                 custom_banner_color1: bannerC1.value,
                 custom_banner_color2: bannerC2.value,
-                goal_anthem_enabled: !!(goalAnthemEnEl && goalAnthemEnEl.checked),
-                goal_anthem_text: goalAnthemTextEl ? String(goalAnthemTextEl.value || '').slice(0, 20) : '',
-                goal_anthem_audio_url: goalAnthemUrlEl ? String(goalAnthemUrlEl.value || '').trim().slice(0, 600) : ''
             };
         }
 
@@ -1039,7 +971,6 @@
         function setProTab(tab) {
             var p = popup.querySelector('#pro-tab-profile');
             var s = popup.querySelector('#pro-tab-sounds');
-            var g = popup.querySelector('#pro-tab-goal');
             var hub = popup.querySelector('#pro-hub-tabs');
             var navBtns = hub ? hub.querySelectorAll('.tm-tab[data-pro-tab]') : popup.querySelectorAll('.tm-tab[data-pro-tab]');
             for (var i = 0; i < navBtns.length; i++) {
@@ -1047,14 +978,11 @@
             }
             if (p) p.style.display = tab === 'profile' ? 'block' : 'none';
             if (s) s.style.display = tab === 'sounds' ? 'block' : 'none';
-            if (g) g.style.display = tab === 'goal' ? 'block' : 'none';
         }
         var navProf = popup.querySelector('[data-pro-tab="profile"]');
         var navSnd = popup.querySelector('[data-pro-tab="sounds"]');
-        var navGoal = popup.querySelector('[data-pro-tab="goal"]');
         if (navProf) navProf.onclick = function() { setProTab('profile'); };
         if (navSnd) navSnd.onclick = function() { setProTab('sounds'); };
-        if (navGoal) navGoal.onclick = function() { setProTab('goal'); };
 
         var saveSnd = popup.querySelector('#pro-sounds-save');
         if (saveSnd) {
@@ -1136,38 +1064,6 @@
                     a.play().catch(function() {});
                 };
             })(testBtns[tb]);
-        }
-
-        var saveGoalBtn = popup.querySelector('#pro-goal-save');
-        if (saveGoalBtn) {
-            saveGoalBtn.onclick = function() {
-                var gmsg = popup.querySelector('#pro-goal-msg');
-                saveGoalBtn.disabled = true;
-                saveProSettings(buildVipSettingsPostBodyFromForm())
-                    .then(function(result) {
-                        if (gmsg) {
-                            gmsg.classList.remove('prx-toast--ok', 'prx-toast--err');
-                            gmsg.classList.add(isProSettingsSaveResponseOk(result) ? 'prx-toast--ok' : 'prx-toast--err');
-                            gmsg.textContent = isProSettingsSaveResponseOk(result) ? t('Pro goal saved') : t('Pro goal save err');
-                            setTimeout(function() {
-                                if (gmsg) {
-                                    gmsg.textContent = '';
-                                    gmsg.classList.remove('prx-toast--ok', 'prx-toast--err');
-                                }
-                            }, 3200);
-                        }
-                    })
-                    .catch(function() {
-                        if (gmsg) {
-                            gmsg.classList.remove('prx-toast--ok');
-                            gmsg.classList.add('prx-toast--err');
-                            gmsg.textContent = t('Pro goal save err');
-                        }
-                    })
-                    .then(function() {
-                        saveGoalBtn.disabled = false;
-                    });
-            };
         }
 
         saveBtn.onclick = function() {

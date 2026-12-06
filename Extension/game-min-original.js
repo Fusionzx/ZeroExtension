@@ -5938,11 +5938,6 @@
                 this.c.resetTransform();
                 this.c.translate(this.na.width / 2, b + (this.na.height - b - k) / 2);
                 this.xr(c);
-                if (this.__hxdPreviousMatchPhase === 2 && c.Cb < 2) {
-                    this.Cd.clearGoalBanners();
-                    if (typeof window.__hxdStopGoalCelebration === "function") window.__hxdStopGoalCelebration();
-                }
-                this.__hxdPreviousMatchPhase = c.Cb;
                 0 >= c.Ta && m.j.Um.v() && (this.Cd.A(d),
                 this.Cd.Rc(this.c));
                 this.Ug.clear();
@@ -10362,185 +10357,9 @@
                 m.j.Zk.v() && m.Qa.md(m.Qa.Ip)
             }
             ;
-            a.dj = function(d) {
-                var hxdGoalHandled = false;
-                var hxdGoalBanner = null;
-                try {
-                    window.__hxdGoalCelebrateMuteNative = false;
-                } catch (hxdRst) {}
-                try {
-                    window.__hxdGoalDjLastAt = Date.now();
-                    if (typeof window.__hxdGoalCelebrationHandle === "function") {
-                        hxdGoalHandled = window.__hxdGoalCelebrationHandle(d, c, a) === true;
-                    }
-                } catch (hxdGe) {}
-                if (!hxdGoalHandled && !window.__hxdGoalCelebrateMuteNative) try {
-                    var hxdGoalCache;
-                    function hxdCleanNick(n) {
-                        return String(n || "").replace(/\u200B/g, "").trim();
-                    }
-                    function hxdEnabled(cfg) {
-                        if (!cfg) return false;
-                        var v = cfg.goal_anthem_enabled;
-                        return v === true || v === 1 || v === "1" || (typeof v === "string" && v.toLowerCase() === "true");
-                    }
-                    function hxdCfgForNick(nick) {
-                        var clean = hxdCleanNick(nick);
-                        var me = "";
-                        var cfg = null;
-                        try {
-                            me = hxdCleanNick(localStorage.getItem("haxball_nick") || localStorage.getItem("haxclient_my_nick") || "");
-                        } catch (eMe) {}
-                        try {
-                            if (!hxdGoalCache) hxdGoalCache = JSON.parse(localStorage.getItem("haxclient_verified_cache") || "null") || {};
-                            cfg = hxdGoalCache[clean] || hxdGoalCache[nick] || null;
-                        } catch (eCache) {}
-                        if (!cfg && clean === me) {
-                            try {
-                                cfg = window.__proSettings || JSON.parse(localStorage.getItem("haxclient_pro_settings") || "null");
-                            } catch (ePro) {}
-                        }
-                        return hxdEnabled(cfg) ? cfg : null;
-                    }
-                    function hxdPickNick(team) {
-                        var list = a && a.K ? a.K : [];
-                        var me = "";
-                        var names = [];
-                        try {
-                            me = hxdCleanNick(localStorage.getItem("haxball_nick") || localStorage.getItem("haxclient_my_nick") || "");
-                        } catch (eMe2) {}
-                        for (var i = 0; i < list.length; i++) {
-                            var p = list[i];
-                            if (!p || p.fa !== team) continue;
-                            var n = hxdCleanNick(p.D);
-                            if (n) names.push(n);
-                        }
-                        if (me) {
-                            for (var mIdx = 0; mIdx < names.length; mIdx++) {
-                                if (names[mIdx] === me && hxdCfgForNick(me)) return me;
-                            }
-                        }
-                        for (var j = 0; j < names.length; j++) {
-                            var cfg = hxdCfgForNick(names[j]);
-                            if (!cfg) continue;
-                            if (cfg.goal_anthem_text || cfg.goal_anthem_audio_url) return names[j];
-                        }
-                        return null;
-                    }
-                    function hxdFormatText(template, nick, team) {
-                        var txt = String(template || "");
-                        txt = txt.split("{nick}").join(nick || "");
-                        txt = txt.split("{team}").join(team && team.D != null ? String(team.D) : "");
-                        txt = txt.trim();
-                        if (!txt) txt = nick || "GOL";
-                        return txt.slice(0, 20).toUpperCase();
-                    }
-                    function hxdLines(txt) {
-                        txt = String(txt || "").trim();
-                        txt = txt.slice(0, 20);
-                        if (txt.length <= 12) return [txt];
-                        var idx = txt.lastIndexOf(" ", 12);
-                        if (idx < 5) idx = 10;
-                        return [txt.slice(0, idx).trim(), txt.slice(idx).trim()].filter(function(line) {
-                            return !!line;
-                        });
-                    }
-                    function hxdGoalCssColor(num) {
-                        return "rgb(" + ((num & 16711680) >>> 16) + "," + ((num & 65280) >>> 8) + "," + (num & 255) + ")";
-                    }
-                    function hxdRoundRect(ctx, x, y, w, h, r) {
-                        r = Math.min(r, w / 2, h / 2);
-                        ctx.beginPath();
-                        ctx.moveTo(x + r, y);
-                        ctx.lineTo(x + w - r, y);
-                        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-                        ctx.lineTo(x + w, y + h - r);
-                        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-                        ctx.lineTo(x + r, y + h);
-                        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-                        ctx.lineTo(x, y + r);
-                        ctx.quadraticCurveTo(x, y, x + r, y);
-                        ctx.closePath();
-                    }
-                    function hxdMakeAppGoalCanvas(text, teamColor, nick) {
-                        var cnv = window.document.createElement("canvas");
-                        cnv.width = 520;
-                        cnv.height = 132;
-                        var ctx = cnv.getContext("2d", null);
-                        var accent = hxdGoalCssColor(teamColor);
-                        ctx.save();
-                        ctx.shadowColor = "rgba(0,0,0,0.46)";
-                        ctx.shadowBlur = 18;
-                        ctx.shadowOffsetY = 8;
-                        hxdRoundRect(ctx, 34, 22, 452, 88, 14);
-                        var bg = ctx.createLinearGradient(0, 22, 0, 110);
-                        bg.addColorStop(0, "rgba(20,23,31,0.94)");
-                        bg.addColorStop(1, "rgba(11,13,18,0.96)");
-                        ctx.fillStyle = bg;
-                        ctx.fill();
-                        ctx.restore();
-                        hxdRoundRect(ctx, 34, 22, 452, 88, 14);
-                        ctx.strokeStyle = "rgba(255,255,255,0.09)";
-                        ctx.lineWidth = 1;
-                        ctx.stroke();
-                        hxdRoundRect(ctx, 50, 96, 420, 3, 2);
-                        ctx.fillStyle = accent;
-                        ctx.fill();
-                        ctx.textAlign = "center";
-                        ctx.textBaseline = "middle";
-                        var lines = hxdLines(text);
-                        ctx.font = "800 40px 'Space Grotesk','Inter','Segoe UI',Arial,sans-serif";
-                        ctx.shadowColor = "rgba(0,0,0,0.42)";
-                        ctx.shadowBlur = 5;
-                        ctx.shadowOffsetY = 2;
-                        ctx.fillStyle = "#f8fafc";
-                        ctx.fillText(lines[0], 260, 66);
-                        ctx.shadowColor = "transparent";
-                        return cnv;
-                    }
-                    var hxdNick = hxdPickNick(d);
-                    if (hxdNick) {
-                        var hxdCfg = hxdCfgForNick(hxdNick);
-                        var hxdText = hxdFormatText(hxdCfg && hxdCfg.goal_anthem_text, hxdNick, d);
-                        var hxdTeamColor = d == u.ia ? 15035990 : 625603;
-                        hxdGoalBanner = new ea(hxdLines(hxdText), hxdTeamColor);
-                        hxdGoalBanner.__hxdGoalCustom = true;
-                        window.__hxdGoalCelebrateMuteNative = true;
-                        if (window.__hxdGoalCelebrateMuteTimer) clearTimeout(window.__hxdGoalCelebrateMuteTimer);
-                        window.__hxdGoalCelebrateMuteTimer = setTimeout(function() {
-                            try {
-                                window.__hxdGoalCelebrateMuteNative = false;
-                            } catch (eTimer) {}
-                        }, 5200);
-                        var hxdSrc =
-                            hxdCfg && hxdCfg.goal_anthem_audio_url && String(hxdCfg.goal_anthem_audio_url).indexOf("https://") === 0
-                                ? String(hxdCfg.goal_anthem_audio_url)
-                                : "";
-                        if (hxdSrc && !hxdGoalHandled) {
-                            var hxdAudio = new Audio(hxdSrc);
-                            var hxdVol = 1;
-                            try {
-                                hxdVol = Math.max(0, Math.min(1, Number(m.j.Yi.v()) || 1));
-                            } catch (eVol) {}
-                            hxdAudio.volume = Math.min(1, .6 * hxdVol);
-                            hxdAudio.play().catch(function() {});
-                            hxdGoalHandled = true;
-                        }
-                    }
-                } catch (hxdNativeTextErr) {}
-                if (!hxdGoalHandled && m.j.Zl.v()) {
-                    m.Qa.md(m.Qa.op);
-                }
-                let e = c.l.ib.gb.Cd;
-                try {
-                    if (hxdGoalBanner) {
-                        e.Pa(hxdGoalBanner);
-                    } else if (!window.__hxdGoalCelebrateMuteNative) {
-                        e.Pa(d == u.ia ? e.nr : e.io);
-                    }
-                } catch (hxdPa) {}
-            }
-            ;
+            a.dj = function() {
+                if (m.j.Zl.v()) m.Qa.md(m.Qa.op);
+            };
             a.ej = function(d) {
                 let e = c.l.ib.gb.Cd;
                 e.Pa(d == u.ia ? e.pr : e.jo);
@@ -10647,18 +10466,11 @@
             this.eb = [];
             this.ms = new ea(["Time is", "Up!"],16777215);
             this.pr = new ea(["Red is", "Victorious!"],15035990);
-            this.nr = new ea(["Red", "Scores!"],15035990);
             this.jo = new ea(["Blue is", "Victorious!"],625603);
-            this.io = new ea(["Blue", "Scores!"],625603);
             this.Nq = new ea(["Game", "Paused"],16777215)
         }
         Pa(a) {
             this.eb.push(a)
-        }
-        clearGoalBanners() {
-            const isGoal = banner => banner === this.nr || banner === this.io || banner.__hxdGoalCustom;
-            if (this.eb.length && isGoal(this.eb[0])) this.Wc = 0;
-            this.eb = this.eb.filter(banner => !isGoal(banner));
         }
         uo() {
             this.eb = [];
@@ -13830,44 +13642,11 @@
     eb.Ij = "<div class='roomlist-view'><div class='notice' data-hook='notice' hidden><div data-hook='notice-contents'>Testing the notice.</div><div data-hook='notice-close'><i class='icon-cancel'></i></div></div><div class='dialog'><h1>Room list</h1><p>Tip: Join rooms near you to reduce lag.</p><div class='splitter'><div class='list'><table class='header'><colgroup><col><col><col><col></colgroup><thead><tr><td>Name</td><td>Players</td><td>Pass</td><td>Distance</td></tr></thead></table><div class='separator'></div><div class='content' data-hook='listscroll'><table><colgroup><col><col><col><col></colgroup><tbody data-hook='list'></tbody></table></div><div class='filters'><span class='bool' data-hook='fil-pass'>Show locked <i></i></span><span class='bool' data-hook='fil-full'>Show full <i></i></span><span class='bool' data-hook='fil-empty'>Show empty <i></i></span></div></div><div class='buttons'><button data-hook='refresh'><i class='icon-cw'></i><div>Refresh</div></button><button data-hook='join'><i class='icon-login'></i><div>Join Room</div></button><button data-hook='create'><i class='icon-plus'></i><div>Create Room</div></button><div class='spacer'></div><div class='file-btn'><label for='replayfile'><i class='icon-play'></i><div>Replays</div></label><input id='replayfile' type='file' accept='.hbr2' data-hook='replayfile'/></div><button data-hook='settings'><i class='icon-cog'></i><div>Settings</div></button><button data-hook='changenick'><i class='icon-cw'></i><div>Change Nick</div></button></div></div><p data-hook='count'></p></div></div>";
     Kb.O = "<div class='room-password-view'><div class='dialog'><h1>Password required</h1><div class='label-input'><label>Password:</label><input data-hook='input' /></div><div class='buttons'><button data-hook='cancel'>Cancel</button><button data-hook='ok'>Ok</button></div></div></div>";
     Ab.O = "<div class='room-view'><div class='container'><h1 data-hook='room-name'></h1><div class='header-btns'><button data-hook='friends-room-btn'><i class='icon-heart'></i>Friends</button><button data-hook='rec-btn'><i class='icon-circle'></i>Rec</button><button data-hook='link-btn'><i class='icon-link'></i>Link</button><button data-hook='leave-btn'><i class='icon-logout'></i>Leave</button></div><div class='teams'><div class='tools admin-only'><button data-hook='auto-btn'>Auto</button><button data-hook='rand-btn'>Rand</button><button data-hook='lock-btn'>Lock</button><button data-hook='reset-all-btn'>Reset</button></div><div data-hook='red-list'></div><div data-hook='spec-list'></div><div data-hook='blue-list'></div><div class='spacer admin-only'></div></div><div class='settings'><div><label class='lbl'>Time limit</label><select data-hook='time-limit-sel'></select></div><div><label class='lbl'>Score limit</label><select data-hook='score-limit-sel'></select></div><div><label class='lbl'>Stadium</label><label class='val' data-hook='stadium-name'>testing the stadium name</label><button class='admin-only' data-hook='stadium-pick'>Pick</button></div></div><div class='controls admin-only'><button data-hook='start-btn'><i class='icon-play'></i>Start game</button><button data-hook='stop-btn'><i class='icon-stop'></i>Stop game</button><button data-hook='pause-btn'><i class='icon-pause'></i>Pause</button></div></div></div>";
-    na.O = '<div class=\'dialog settings-view\'><h1>Settings</h1><button data-hook=\'close\'>Close</button><div class=\'tabs\'><button data-hook=\'soundbtn\'>Sound</button><button data-hook=\'videobtn\'>Video</button><button data-hook=\'inputbtn\'>Input</button><button data-hook=\'miscbtn\'>Misc</button></div><div data-hook=\'presskey\' tabindex=\'-1\'><div>Press a key</div></div><div class=\'tabcontents\'><div class=\'section\' data-hook=\'miscsec\'><div class=\'loc\' data-hook=\'loc\'></div><div class=\'loc\' data-hook=\'loc-ovr\'></div><button data-hook=\'loc-ovr-btn\'></button><div style=\'display:none;\'><div data-hook=\'tmisc-title\' style=\'color:#888;font-size:11px;margin-bottom:8px;\'>Desempenho</div><div data-hook=\'tmisc-shownames\'>Mostrar nomes dos jogadores</div><div data-hook=\'tmisc-showavatars\'>Mostrar avatares e cores</div><div data-hook=\'tmisc-lowqualitycircles\'>Círculos de baixa qualidade</div><div data-hook=\'tmisc-showindicator\'>Mostrar indicador do jogador</div><div data-hook=\'tmisc-indicator-name\'>Mostrar nome no indicador</div><div data-hook=\'tmisc-simplelines\'>Linhas simplificadas</div><div data-hook=\'tmisc-ultrasimplelines\'>Curvas viram retas</div><div data-hook=\'tmisc-simplefield\'>Campo simplificado</div><div data-hook=\'tmisc-showanimations\'>Mostrar animações de gol</div><div data-hook=\'tmisc-showchat\'>Mostrar indicador de chat</div><div data-hook=\'tmisc-highpriority\'>Alta prioridade</div><div data-hook=\'tmisc-culling\'>Culling de viewport</div></div></div><div class=\'section\' data-hook=\'soundsec\'><div data-hook="tsound-main">Sounds enabled</div><div data-hook="tsound-chat">Chat sound enabled</div><div data-hook="tsound-highlight">Nick highlight sound enabled</div><div data-hook="tsound-crowd">Crowd sound enabled</div><div data-hook="tsound-kick">Kick / ball hit sound</div><div data-hook="tsound-goal">Goal sound</div><div data-hook="tsound-join">Player join sound</div><div data-hook="tsound-leave">Player leave sound</div></div><div class=\'section\' data-hook=\'inputsec\'></div><div class=\'section\' data-hook=\'videosec\'><div>Viewport Mode:<select data-hook=\'viewmode\'><option>Dynamic</option><option>Restricted 840x410</option><option>Full 1x Zoom</option><option>Full 1.25x Zoom</option><option>Full 1.5x Zoom</option><option>Full 1.75x Zoom</option><option>Full 2x Zoom</option><option>Full 2.25x Zoom</option><option>Full 2.5x Zoom</option></select></div><div>FPS Limit:<select data-hook=\'fps\'><option>None (Recommended)</option><option>30</option><option>60</option><option>75</option><option>144</option><option>240</option><option>360</option><option>480</option><option>600</option><option value=\'custom\'>Personalizado</option></select><input data-hook=\'fps-custom\' type="number" min="1" step="1" placeholder="FPS" style="display:none;width:72px;margin-left:6px"></div><div class="option-row"><div style="margin-right: 10px; flex: 1; max-width: 115px;">Resolution</div><div style="width: 40px" data-hook=\'resscale-value\'>100%</div><input class="slider" type="range" min="10" max="100" step="5" data-hook=\'resscale-range\'></div><div><span data-hook=\'qualitymode-label\'>Qualidade:</span><select data-hook=\'qualitymode\'><option>Desempenho</option><option>HD</option></select></div><div data-hook="tvideo-lowlatency">Use low latency canvas</div><div data-hook="tvideo-teamcol">Custom team colors enabled</div><div data-hook="tvideo-showavatars">Show player avatars</div><div class="option-row"><div style="margin-right: 10px; flex: 1; max-width: 115px;">Chat opacity </div><div style="width: 40px" data-hook="chatopacity-value">1</div><input class="slider" type="range" min="0.5" max="1" step="0.01" data-hook="chatopacity-range"></div><div class="option-row"><div style="margin-right: 10px; flex: 1; max-width: 115px;">Marcador transparente</div><div style="width: 40px" data-hook="hxd-scoreboard-opacity-value">100</div><input class="slider" type="range" min="0" max="100" step="1" data-hook="hxd-scoreboard-opacity-range"></div><div class="option-row"><div style="margin-right: 10px; flex: 1; max-width: 115px;">Chat transparente</div><div style="width: 40px" data-hook="hxd-chatbox-opacity-value">100</div><input class="slider" type="range" min="0" max="100" step="1" data-hook="hxd-chatbox-opacity-range"></div><div class="option-row"><div style="margin-right: 10px; flex: 1; max-width: 115px;">Chat focus height </div><div style="width: 40px" data-hook="chatfocusheight-value">200</div><input class="slider" type="range" min="0" max="400" step="10" data-hook="chatfocusheight-range"></div><div>Chat background width:<select data-hook=\'chatbgmode\'><option>Full</option><option>Compact</option></select></div></div></div></div>';
+    na.O = '<div class=\'dialog settings-view\'><h1>Settings</h1><button data-hook=\'close\'>Close</button><div class=\'tabs\'><button data-hook=\'soundbtn\'>Sound</button><button data-hook=\'videobtn\'>Video</button><button data-hook=\'inputbtn\'>Input</button><button data-hook=\'miscbtn\'>Misc</button></div><div data-hook=\'presskey\' tabindex=\'-1\'><div>Press a key</div></div><div class=\'tabcontents\'><div class=\'section\' data-hook=\'miscsec\'><div class=\'loc\' data-hook=\'loc\'></div><div class=\'loc\' data-hook=\'loc-ovr\'></div><button data-hook=\'loc-ovr-btn\'></button><div style=\'display:none;\'><div data-hook=\'tmisc-title\' style=\'color:#888;font-size:11px;margin-bottom:8px;\'>Desempenho</div><div data-hook=\'tmisc-shownames\'>Mostrar nomes dos jogadores</div><div data-hook=\'tmisc-showavatars\'>Mostrar avatares e cores</div><div data-hook=\'tmisc-lowqualitycircles\'>Círculos de baixa qualidade</div><div data-hook=\'tmisc-showindicator\'>Mostrar indicador do jogador</div><div data-hook=\'tmisc-indicator-name\'>Mostrar nome no indicador</div><div data-hook=\'tmisc-simplelines\'>Linhas simplificadas</div><div data-hook=\'tmisc-ultrasimplelines\'>Curvas viram retas</div><div data-hook=\'tmisc-simplefield\'>Campo simplificado</div><div data-hook=\'tmisc-showanimations\'>Mostrar avisos da partida</div><div data-hook=\'tmisc-showchat\'>Mostrar indicador de chat</div><div data-hook=\'tmisc-highpriority\'>Alta prioridade</div><div data-hook=\'tmisc-culling\'>Culling de viewport</div></div></div><div class=\'section\' data-hook=\'soundsec\'><div data-hook="tsound-main">Sounds enabled</div><div data-hook="tsound-chat">Chat sound enabled</div><div data-hook="tsound-highlight">Nick highlight sound enabled</div><div data-hook="tsound-crowd">Crowd sound enabled</div><div data-hook="tsound-kick">Kick / ball hit sound</div><div data-hook="tsound-goal">Goal sound</div><div data-hook="tsound-join">Player join sound</div><div data-hook="tsound-leave">Player leave sound</div></div><div class=\'section\' data-hook=\'inputsec\'></div><div class=\'section\' data-hook=\'videosec\'><div>Viewport Mode:<select data-hook=\'viewmode\'><option>Dynamic</option><option>Restricted 840x410</option><option>Full 1x Zoom</option><option>Full 1.25x Zoom</option><option>Full 1.5x Zoom</option><option>Full 1.75x Zoom</option><option>Full 2x Zoom</option><option>Full 2.25x Zoom</option><option>Full 2.5x Zoom</option></select></div><div>FPS Limit:<select data-hook=\'fps\'><option>None (Recommended)</option><option>30</option><option>60</option><option>75</option><option>144</option><option>240</option><option>360</option><option>480</option><option>600</option><option value=\'custom\'>Personalizado</option></select><input data-hook=\'fps-custom\' type="number" min="1" step="1" placeholder="FPS" style="display:none;width:72px;margin-left:6px"></div><div class="option-row"><div style="margin-right: 10px; flex: 1; max-width: 115px;">Resolution</div><div style="width: 40px" data-hook=\'resscale-value\'>100%</div><input class="slider" type="range" min="10" max="100" step="5" data-hook=\'resscale-range\'></div><div><span data-hook=\'qualitymode-label\'>Qualidade:</span><select data-hook=\'qualitymode\'><option>Desempenho</option><option>HD</option></select></div><div data-hook="tvideo-lowlatency">Use low latency canvas</div><div data-hook="tvideo-teamcol">Custom team colors enabled</div><div data-hook="tvideo-showavatars">Show player avatars</div><div class="option-row"><div style="margin-right: 10px; flex: 1; max-width: 115px;">Chat opacity </div><div style="width: 40px" data-hook="chatopacity-value">1</div><input class="slider" type="range" min="0.5" max="1" step="0.01" data-hook="chatopacity-range"></div><div class="option-row"><div style="margin-right: 10px; flex: 1; max-width: 115px;">Marcador transparente</div><div style="width: 40px" data-hook="hxd-scoreboard-opacity-value">100</div><input class="slider" type="range" min="0" max="100" step="1" data-hook="hxd-scoreboard-opacity-range"></div><div class="option-row"><div style="margin-right: 10px; flex: 1; max-width: 115px;">Chat transparente</div><div style="width: 40px" data-hook="hxd-chatbox-opacity-value">100</div><input class="slider" type="range" min="0" max="100" step="1" data-hook="hxd-chatbox-opacity-range"></div><div class="option-row"><div style="margin-right: 10px; flex: 1; max-width: 115px;">Chat focus height </div><div style="width: 40px" data-hook="chatfocusheight-value">200</div><input class="slider" type="range" min="0" max="400" step="10" data-hook="chatfocusheight-range"></div><div>Chat background width:<select data-hook=\'chatbgmode\'><option>Full</option><option>Compact</option></select></div></div></div></div>';
     na.ym = 0;
     ba.O = "<div class='simple-dialog-view'><div class='dialog basic-dialog'><h1 data-hook='title'></h1><p data-hook='content'></p><div class='buttons' data-hook='buttons'></div></div></div>";
     zb.O = "<div class=\"stats-view-container\"><div class='stats-view'><p data-hook='ping'></p><p data-hook='fps'></p><div data-hook='graph'></div></div></div>";
     hb.O = '<div class=\'unsupported-browser-view\'><div class=\'dialog\'><h1>Unsupported Browser</h1><p>Sorry! Your browser doesn\'t yet implement some features which are required for HaxBall to work.</p><p>The missing features are: <span data-hook=\'features\'></span></p><h2>Recommended browsers:</h2><div><a href="https://www.mozilla.org/firefox/new/"><img src="images/firefox-icon.png"/>Firefox</a></div><div><a href="https://www.google.com/chrome/"><img src="images/chrome-icon.png"/>Chrome</a></div><div><a href="http://www.opera.com/"><img src="images/opera-icon.png"/>Opera</a></div></div></div>';
-    (function __hxdWrapNativeGoalScoreBanner() {
-        try {
-            if (typeof ea !== "undefined" && ea.prototype && !ea.prototype.__hxdGoalDrawWrapped) {
-                var _hxdEaRc = ea.prototype.Rc;
-                ea.prototype.Rc = function(a, b) {
-                    try {
-                        if (window.__hxdGoalCelebrateMuteNative && !this.__hxdGoalCustom) return;
-                    } catch (e0) {}
-                    return _hxdEaRc.call(this, a, b);
-                };
-                var _hxdEaCr = ea.prototype.Cr;
-                ea.prototype.Cr = function(a) {
-                    try {
-                        if (window.__hxdGoalCelebrateMuteNative && !this.__hxdGoalCustom) return;
-                    } catch (e1) {}
-                    return _hxdEaCr.call(this, a);
-                };
-                ea.prototype.__hxdGoalDrawWrapped = !0;
-            }
-        } catch (eEa) {}
-        try {
-            if (typeof tc !== "undefined" && tc.prototype && !tc.prototype.__hxdGoalPaWrapped) {
-                var _hxdTcPa = tc.prototype.Pa;
-                tc.prototype.Pa = function(a) {
-                    try {
-                        if (window.__hxdGoalCelebrateMuteNative && !(a && a.__hxdGoalCustom)) return;
-                    } catch (e2) {}
-                    return _hxdTcPa.call(this, a);
-                };
-                tc.prototype.__hxdGoalPaWrapped = !0;
-            }
-        } catch (eTc) {}
-    })();
     B.Yp()
 }
 )("undefined" != typeof window ? window : "undefined" != typeof global ? global : "undefined" != typeof self ? self : this);

@@ -2559,8 +2559,8 @@
                 },
                 {
                     hook: 'tmisc-showanimations',
-                    title: t('Desativar animações de gol'),
-                    desc: t('Remove as animações quando um gol é marcado. Evita quedas de FPS momentâneas.')
+                    title: t('Ocultar avisos da partida'),
+                    desc: t('Oculta avisos como fim do tempo e vitória.')
                 },
                 {
                     hook: 'tmisc-showindicator',
