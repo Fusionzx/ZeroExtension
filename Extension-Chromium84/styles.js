@@ -689,6 +689,25 @@
         html:not([data-theme]) .chatbox-view .input {\
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;\
         }\
+        /* Full paints the entire bottom section. Keep a single backdrop. */\
+        .game-view.chat-bg-full .bottom-section {\
+            background: rgba(26, 33, 37, calc(var(--chat-opacity, 1) * var(--hxd-chat-bg-alpha, 1))) !important;\
+        }\
+        html[data-theme]:not([data-theme="default"]) .game-view.chat-bg-full .bottom-section {\
+            background: rgba(var(--theme-bg-primary-rgb, 20, 20, 20), calc(var(--chat-opacity, 1) * var(--hxd-chat-bg-alpha, 1))) !important;\
+        }\
+        html .game-view.chat-bg-full .bottom-section .chatbox-view .chatbox-view-contents {\
+            background: transparent !important;\
+            border-color: transparent !important;\
+            box-shadow: none !important;\
+        }\
+        html .game-view.chat-bg-full .chatbox-view .input {\
+            box-shadow: none !important;\
+        }\
+        .game-view.chat-bg-full .chatbox-view .input input[type=text],\
+        .game-view.chat-bg-full .chatbox-view .input input[type=text]:focus {\
+            background: rgba(17, 22, 25, var(--hxd-chat-bg-alpha, 1)) !important;\
+        }\
         html:not([data-theme="default"]) .dialog h1 {\
             text-align: center !important;\
             border-bottom-color: var(--theme-border) !important;\

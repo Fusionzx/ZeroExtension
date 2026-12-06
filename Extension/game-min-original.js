@@ -5322,10 +5322,8 @@
     window.__hxdClearAvatarOverlay = __hxdClearAvatarOverlay;
     window.__hxdMarkSettingsClosed = __hxdMarkSettingsClosed;
     var __hxdFpsResumeGeneration = 0;
-    var __hxdFpsRecoveryUntil = 0;
     function __hxdResetFpsResumeClock() {
         __hxdFpsResumeGeneration++;
-        __hxdFpsRecoveryUntil = performance.now() + 3000;
     }
     window.addEventListener('blur', __hxdResetFpsResumeClock);
     window.addEventListener('resize', __hxdResetFpsResumeClock);
@@ -5392,8 +5390,6 @@
         }
         state.__hxdLastFrameCheck = now;
         var limit = __hxdReadFpsLimit(now);
-        // Recovery affects rendering only; the saved preference remains authoritative.
-        if (now < __hxdFpsRecoveryUntil) limit = limit > 0 ? Math.min(limit, 240) : 240;
         if (state.__hxdFpsResumeGeneration !== __hxdFpsResumeGeneration) {
             state.__hxdFpsResumeGeneration = __hxdFpsResumeGeneration;
             state.__hxdLastRenderAt = 0;
