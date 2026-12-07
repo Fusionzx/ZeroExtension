@@ -6745,12 +6745,14 @@
                 this.Kb.clearRect(0, 0, this.Kb.canvas.width, this.Kb.canvas.height);
                 this.Kb.save();
                 this.Kb.scale(__hxdPlayerTextureScale, __hxdPlayerTextureScale);
+                this.Kb.save();
                 this.Kb.translate(32, 32);
                 this.Kb.rotate(3.141592653589793 * this.mb.sd / 128);
                 for (var c = -32, d = 64 / b.length, e = 0; e < b.length; )
                     this.Kb.fillStyle = V.nc(b[e++]),
                     this.Kb.fillRect(c, -32, d + 4, 64),
                     c += d;
+                this.Kb.restore();
                 if (null != a && "" !== a) {
                     this.Kb.fillStyle = V.nc(this.mb.pd);
                     this.Kb.textAlign = "center";
