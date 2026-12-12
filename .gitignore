@@ -18,3 +18,10 @@ Desktop.ini
 
 # License
 /LICENSE
+# Keep extension source and assets inside their target folders
+/*.js
+/*.json
+/*.html
+/*.py
+/README.md
+/icons/
