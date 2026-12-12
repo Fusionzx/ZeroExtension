@@ -100,9 +100,10 @@
                 ? window.setTimeout(function() { fire(window.performance.now()); }, 1000 / maxFps)
                 : nativeRaf(fire);
         }
-        function migrate() {
+        function migrate(refresh) {
+            var timer = useTimer();
             pending.forEach(function(entry, id) {
-                if (entry.timer === useTimer()) return;
+                if (entry.timer === timer && !(refresh === true && !timer)) return;
                 cancelEntry(entry);
                 schedule(id, entry);
             });
@@ -122,7 +123,14 @@
             cancelEntry(entry);
         };
         document.addEventListener('visibilitychange', migrate);
-        window.addEventListener('pageshow', migrate);
+        // Focus can return without a visibility change. Replace stale native
+        // requests once per transition, keeping their public cancellation IDs.
+        function resumeFrames() {
+            if (!document.hidden) migrate(true);
+        }
+        window.addEventListener('focus', resumeFrames);
+        window.addEventListener('pageshow', resumeFrames);
+        document.addEventListener('resume', resumeFrames);
         window.__hxdBackgroundFrameScheduler = {
             isEnabled: bgFramesEnabled,
             setEnabled: function(value) {

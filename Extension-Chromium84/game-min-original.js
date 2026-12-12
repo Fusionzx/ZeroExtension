@@ -4474,7 +4474,7 @@
                     void 0
             }
             ;
-            window.requestAnimationFrame(M(this, this.sf));
+            this.Re = window.requestAnimationFrame(M(this, this.sf));
             this.Sh = window.setInterval(function() {
                 c.l.Jf.Gm(c.Bd);
                 c.Bd = 0
@@ -4515,10 +4515,10 @@
             window.clearInterval(this.lj);
             this.W.la()
         }
-        sf() {
+        sf(frameTime) {
             this.Re = window.requestAnimationFrame(M(this, this.sf));
             this.za.A();
-            if (__hxdFpsRenderAllowed(this)) this.Rc();
+            if (__hxdFpsRenderAllowed(this, frameTime)) this.Rc();
         }
         Rc() {
             this.se.A();
@@ -5377,30 +5377,29 @@
     window.addEventListener("storage", function(e) {
         if (e.key === "fps_limit") __hxdFpsLimitReadAt = -Infinity;
     });
-    function __hxdFpsRenderAllowed(state) {
+    function __hxdFpsRenderAllowed(state, frameTime) {
         if (document.hidden) {
-            state.__hxdLastRenderAt = 0;
+            state.__hxdLastRenderAt = null;
             state.__hxdLastFrameCheck = null;
             return false;
         }
-        var now = performance.now();
-        if (state.__hxdLastFrameCheck == null) __hxdResetFpsResumeClock();
-        if (state.__hxdLastFrameCheck != null && now - state.__hxdLastFrameCheck > 250) {
-            __hxdResetFpsResumeClock();
-        }
+        // Use the browser frame clock so update work cannot shift the FPS cap.
+        var now = Number.isFinite(frameTime) ? frameTime : performance.now();
+        var last = state.__hxdLastFrameCheck;
+        if (last == null || now < last || now - last > 250) state.__hxdLastRenderAt = null;
         state.__hxdLastFrameCheck = now;
         var limit = __hxdReadFpsLimit(now);
         if (state.__hxdFpsResumeGeneration !== __hxdFpsResumeGeneration) {
             state.__hxdFpsResumeGeneration = __hxdFpsResumeGeneration;
-            state.__hxdLastRenderAt = 0;
+            state.__hxdLastRenderAt = null;
         }
         if (limit <= 0) {
-            state.__hxdLastRenderAt = 0;
+            state.__hxdLastRenderAt = null;
             state.__hxdLastLimit = 0;
             return true;
         }
         var interval = 1000 / limit;
-        if (state.__hxdLastLimit !== limit || !state.__hxdLastRenderAt) {
+        if (state.__hxdLastLimit !== limit || state.__hxdLastRenderAt == null) {
             state.__hxdLastLimit = limit;
             state.__hxdLastRenderAt = now;
             return true;
@@ -9042,7 +9041,7 @@
                 b.l.Xa.bs(null != b.Nd)
             }
             ;
-            window.requestAnimationFrame(M(this, this.sf));
+            this.Re = window.requestAnimationFrame(M(this, this.sf));
             this.Sh = window.setInterval(function() {
                 b.l.Jf.Gm(b.Bd);
                 b.Bd = 0
@@ -9103,11 +9102,11 @@
             for (a = 0; a < b.length; )
                 this.za.ta(b[a++])
         }
-        sf() {
+        sf(frameTime) {
             this.Re = window.requestAnimationFrame(M(this, this.sf));
             this.W.A();
             this.za.A();
-            if (__hxdFpsRenderAllowed(this)) this.Rc();
+            if (__hxdFpsRenderAllowed(this, frameTime)) this.Rc();
         }
         Rc() {
             var a = window.performance.now();
